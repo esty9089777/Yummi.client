@@ -4,10 +4,11 @@ import { RouterOutlet } from '@angular/router';
 import { AuthService } from './services/auth.service';
 import { CustomerOrderCompletionService } from './services/customer-order-completion.service';
 import { NavComponent } from './shared/components/nav/nav.component';
+import { AgentChatComponent } from './features/agent-chat/agent-chat.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavComponent],
+  imports: [RouterOutlet, NavComponent, AgentChatComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

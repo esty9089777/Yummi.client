@@ -1,0 +1,133 @@
+@if (isLoggedIn()) {
+  @if (isOpen()) {
+    <section class="chat-window" role="dialog" aria-label="Yummi assistant">
+      <header class="chat-header">
+        <mat-icon class="chat-header-icon">smart_toy</mat-icon>
+        <div class="chat-header-text">
+          <span class="chat-title">Yummi Assistant</span>
+          <span class="chat-subtitle">{{ isLoading() ? 'Typing…' : 'Online' }}</span>
+        </div>
+        <span class="chat-spacer"></span>
+        @if (hasMessages()) {
+          <button
+            mat-icon-button
+            type="button"
+            matTooltip="New conversation"
+            aria-label="New conversation"
+            (click)="clear()"
+          >
+            <mat-icon>delete_sweep</mat-icon>
+          </button>
+        }
+        <button mat-icon-button type="button" aria-label="Close assistant" (click)="close()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </header>
+
+      <div class="chat-messages" #messageList aria-live="polite">
+        @if (!hasMessages()) {
+          <div class="chat-empty">
+            <mat-icon class="chat-empty-icon">waving_hand</mat-icon>
+            <p class="chat-empty-title">Hi! I'm the Yummi assistant.</p>
+            <p class="chat-empty-text">Ask me anything, or try one of these:</p>
+            <div class="chat-suggestions">
+              @for (suggestion of suggestions(); track suggestion) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="isLoading()"
+                  (click)="send(suggestion)"
+                >
+                  {{ suggestion }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @for (message of messages(); track message.id) {
+          <div
+            class="chat-row"
+            [class.chat-row-user]="message.role === 'user'"
+            [class.chat-row-assistant]="message.role === 'assistant'"
+          >
+            <div
+              class="chat-bubble"
+              [class.chat-bubble-failed]="message.status === 'failed'"
+              dir="auto"
+            >
+              {{ message.content }}
+            </div>
+            <span class="chat-meta">
+              @if (message.status === 'failed') {
+                <mat-icon class="chat-meta-icon">error_outline</mat-icon> Not delivered
+              } @else {
+                {{ message.createdAt | date: 'HH:mm' }}
+              }
+            </span>
+          </div>
+        }
+
+        @if (isLoading()) {
+          <div class="chat-row chat-row-assistant">
+            <div class="chat-bubble chat-typing" aria-label="Assistant is typing">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (error()) {
+        <div class="chat-error" role="alert">
+          <mat-icon>error</mat-icon>
+          <span class="chat-error-text" dir="auto">{{ error() }}</span>
+          @if (canRetry()) {
+            <button mat-button type="button" (click)="retry()">Retry</button>
+          }
+          <button mat-icon-button type="button" aria-label="Dismiss error" (click)="dismissError()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      }
+
+      <form class="chat-input" (submit)="$event.preventDefault(); send()">
+        <textarea
+          #input
+          rows="1"
+          dir="auto"
+          placeholder="Type a message…"
+          aria-label="Message"
+          [maxLength]="maxLength"
+          [value]="draft()"
+          (input)="onInput($event)"
+          (keydown)="onKeydown($event)"
+        ></textarea>
+        <button
+          mat-icon-button
+          type="submit"
+          color="primary"
+          aria-label="Send message"
+          [disabled]="!canSend()"
+        >
+          <mat-icon>send</mat-icon>
+        </button>
+      </form>
+      @if (showCounter()) {
+        <span class="chat-counter">{{ draft().length }} / {{ maxLength }}</span>
+      }
+    </section>
+  }
+
+  <button
+    mat-fab
+    type="button"
+    class="chat-fab"
+    [attr.aria-label]="isOpen() ? 'Close assistant' : 'Open assistant'"
+    [attr.aria-expanded]="isOpen()"
+    [matTooltip]="isOpen() ? '' : 'Ask Yummi'"
+    matTooltipPosition="left"
+    (click)="toggle()"
+  >
+    <mat-icon>{{ isOpen() ? 'close' : 'chat' }}</mat-icon>
+  </button>
+}
