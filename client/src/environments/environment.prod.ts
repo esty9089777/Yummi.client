@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: '/api',
-  socketUrl: '',
+  apiUrl: 'https://yummi-server.onrender.com/api',
+  socketUrl: 'https://yummi-server.onrender.com',
 };
